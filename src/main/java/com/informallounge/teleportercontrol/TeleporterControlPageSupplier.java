@@ -55,7 +55,7 @@ public class TeleporterControlPageSupplier extends TeleporterSettingsPageSupplie
             Holder<ChunkStore> holder = ChunkStore.REGISTRY.newHolder();
             holder.putComponent(BlockModule.BlockStateInfo.getComponentType(), new BlockModule.BlockStateInfo(blockIndex, sectionRef));
             holder.ensureComponent(Teleporter.getComponentType());
-            blockRef = chunkComponentStore.addEntity(holder, AddReason.SPAWN);
+            blockRef = chunkComponentStore.addEntity(holder, AddReason.SPAWN, chunkComponentStore.getParent(sectionRef));
         }
         if (blockRef == null || !blockRef.isValid()) {
             return null;

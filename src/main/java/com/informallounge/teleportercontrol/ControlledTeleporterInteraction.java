@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.Locale;
@@ -37,7 +38,14 @@ public class ControlledTeleporterInteraction extends TeleporterInteraction {
     private static final Map<UUID, Long> lastDenyMessage = new ConcurrentHashMap<>();
 
     @Override
-    protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull InteractionType type, @Nonnull InteractionContext context, @Nullable ItemStack itemInHand, @Nonnull Vector3i targetBlock, @Nonnull CooldownHandler cooldownHandler) {
+    protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull InteractionType type, @Nonnull InteractionContext context, @Nullable ItemStack itemInHand, @Nonnull ChunkGrid chunkGrid, @Nonnull Vector3i targetBlock, @Nonnull CooldownHandler cooldownHandler) {
+        if (!chunkGrid.isMainChunkGrid()) {
+            // Teleporters only work on the world's main grid (vanilla fails the rest), and our records use
+            // main-grid coordinates, so leave these to vanilla instead of showing a misleading "no access".
+            super.interactWithBlock(world, commandBuffer, type, context, itemInHand, chunkGrid, targetBlock, cooldownHandler);
+            return;
+        }
+
         TeleporterControlPlugin plugin = TeleporterControlPlugin.get();
         AccessStore store = plugin.getAccessStore();
 
@@ -61,7 +69,7 @@ public class ControlledTeleporterInteraction extends TeleporterInteraction {
             context.getState().state = InteractionState.Failed;
             return;
         }
-        super.interactWithBlock(world, commandBuffer, type, context, itemInHand, targetBlock, cooldownHandler);
+        super.interactWithBlock(world, commandBuffer, type, context, itemInHand, chunkGrid, targetBlock, cooldownHandler);
     }
 
     @Nullable
